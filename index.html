@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutomovilesJM | Usados · 0KM · Bahía Blanca</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script src="data/cars.js"></script>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --black:  #060606;
+            --dark:   #0e0e0e;
+            --dark2:  #141414;
+            --gray1:  #1a1a1a;
+            --gray2:  #222222;
+            --gray3:  #333333;
+            --gray4:  #555555;
+            --gray5:  #888888;
+            --gray6:  #bbbbbb;
+            --white:  #ffffff;
+            --gold:        #C9A84C;
+            --gold2:       #B08A38;
+            --gold-light:  #E8C96E;
+            --gold-dim:    rgba(201,168,76,.1);
+            --gold-border: rgba(201,168,76,.22);
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed; inset: 0 0 auto;
+            z-index: 1000; padding: 22px 7%;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: all .4s ease;
+        }
+        nav.scrolled {
+            background: rgba(6,6,6,.96);
+            padding: 13px 7%;
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--gold-border);
+        }
+        .nav-logo { text-decoration: none; display: flex; align-items: center; }
+        .nav-logo img { height: 42px; width: auto; display: block; transition: opacity .3s; }
+        .nav-logo:hover img { opacity: .75; }
+        .nav-links { display: flex; gap: 44px; list-style: none; }
+        .nav-links a {
+            color: rgba(255,255,255,.45); text-decoration: none;
+            font-size: 10px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase;
+            transition: color .3s; position: relative;
+        }
+        .nav-links a::after {
+            content:''; position:absolute; bottom:-4px; left:0;
+            width:0; height:1px; background:var(--gold); transition:width .3s;
+        }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ── HERO ── */
+        #hero {
+            height: 100vh; min-height: 700px;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: flex-start;
+            padding: 0 7%;
+            position: relative; overflow: hidden;
+            background: var(--black);
+        }
+        .hero-line {
+            position:absolute; top:0; bottom:0; width:1px;
+            background:linear-gradient(to bottom,transparent,rgba(201,168,76,.18) 40%,rgba(201,168,76,.08) 70%,transparent);
+        }
+        .hero-line:nth-child(1) { right: 22%; }
+        .hero-line:nth-child(2) { right: 50%; opacity:.4; }
+        .hero-glow {
+            position:absolute; top:-120px; right:-120px;
+            width:600px; height:600px;
+            background:radial-gradient(circle,rgba(201,168,76,.07) 0%,transparent 70%);
+            pointer-events:none;
+        }
+        .hero-badge {
+            font-size:10px; letter-spacing:4px; text-transform:uppercase;
+            color:var(--gold); margin-bottom:24px;
+            display:flex; align-items:center; gap:14px;
+            opacity:0; transform:translateY(16px);
+            animation:fu .7s forwards .3s;
+        }
+        .hero-badge::before { content:''; width:28px; height:1px; background:var(--gold); }
+
+        /* Hero title — similar al logo: AUTOMOVILES pequeño arriba, JM grande abajo */
+        .hero-title {
+            font-family:'Barlow Condensed',sans-serif;
+            font-weight:900; line-height:.88;
+            text-transform:uppercase;
+            margin-bottom:32px;
+            opacity:0; transform:translateY(24px);
+            animation:fu .85s forwards .5s;
+        }
+        .hero-title .label {
+            display:block;
+            font-size: clamp(22px, 3.8vw, 52px);
+            color: var(--gold);
+            opacity: .7;
+            letter-spacing: 10px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+        .hero-title .brand {
+            display:block;
+            font-size: clamp(72px, 12vw, 148px);
+            color: var(--gold);
+            letter-spacing: 6px;
+        }
+
+        .hero-sub {
+            font-size:11px; letter-spacing:3px; text-transform:uppercase;
+            color:var(--gray5); line-height:2.6; margin-bottom:52px;
+            opacity:0; transform:translateY(16px);
+            animation:fu .7s forwards .7s;
+        }
+        .hero-sub .sep { color:var(--gold); opacity:.6; margin:0 8px; }
+        .hero-cta {
+            display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+            opacity:0; transform:translateY(16px);
+            animation:fu .7s forwards .9s;
+        }
+        .btn-gold {
+            padding:15px 40px;
+            background:var(--gold); color:var(--black);
+            font-size:10px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+            text-decoration:none; position:relative; overflow:hidden; transition:color .3s;
+        }
+        .btn-gold::before {
+            content:''; position:absolute; inset:0;
+            background:var(--gold-light); transform:translateX(-101%);
+            transition:transform .35s cubic-bezier(.16,1,.3,1);
+        }
+        .btn-gold:hover::before { transform:translateX(0); }
+        .btn-gold span { position:relative; z-index:1; }
+        .btn-outline {
+            padding:14px 22px;
+            border:1px solid rgba(201,168,76,.3); color:var(--gray5);
+            font-size:10px; font-weight:600; letter-spacing:2.5px; text-transform:uppercase;
+            text-decoration:none; display:flex; align-items:center; gap:8px;
+            transition:all .3s;
+        }
+        .btn-outline:hover { color:var(--gold); border-color:var(--gold); }
+        .btn-outline svg { transition:transform .3s; }
+        .btn-outline:hover svg { transform:translateX(4px); }
+        .hero-scroll {
+            position:absolute; bottom:40px; left:50%; transform:translateX(-50%);
+            display:flex; flex-direction:column; align-items:center; gap:10px;
+            opacity:0; animation:fi 1s forwards 1.2s;
+        }
+        .hero-scroll span { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gray4); }
+        .scroll-bar {
+            width:1px; height:52px;
+            background:linear-gradient(to bottom,var(--gold),transparent);
+            animation:sb 2s ease-in-out infinite;
+        }
+        .hero-loc {
+            position:absolute; right:50px; bottom:40px;
+            font-size:9px; letter-spacing:2.5px; text-transform:uppercase;
+            color:var(--gray4); writing-mode:vertical-rl;
+            opacity:0; animation:fi 1s forwards 1.2s;
+        }
+
+        /* ── MARQUEE ── */
+        .marquee-wrap {
+            overflow:hidden; padding:16px 0;
+            background:var(--dark2);
+            border-top:1px solid var(--gold-border);
+            border-bottom:1px solid var(--gold-border);
+        }
+        .marquee-track {
+            display:flex;
+            animation:mq 28s linear infinite;
+            white-space:nowrap;
+        }
+        .mq-item { display:inline-flex; align-items:center; gap:32px; padding:0 32px; flex-shrink:0; }
+        .mq-text { font-size:10px; font-weight:600; color:var(--gray4); letter-spacing:3px; text-transform:uppercase; }
+        .mq-dot { width:4px; height:4px; background:var(--gold); border-radius:50%; opacity:.55; }
+
+        /* ── VIDEO SCROLL ── */
+        #video-scroll { height: 600vh; position: relative; }
+        .vs-sticky {
+            position: sticky; top: 0;
+            height: 100vh; overflow: hidden;
+        }
+        #vs-video {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+        }
+        .vs-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.65) 100%);
+            display: flex; flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 7% 90px;
+            pointer-events: none;
+        }
+        .vs-label {
+            font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+            color: var(--gold); margin-bottom: 16px;
+            display: flex; align-items: center; gap: 14px;
+        }
+        .vs-label::before { content: ''; width: 28px; height: 1px; background: var(--gold); }
+        .vs-caption {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(44px, 7vw, 88px); font-weight: 900;
+            letter-spacing: 2px; text-transform: uppercase;
+            line-height: 1.0; color: var(--white); max-width: 700px;
+        }
+        .vs-caption .gd { color: var(--gold); }
+        .vs-progress {
+            position: absolute; bottom: 0; left: 0;
+            height: 2px; background: var(--gold);
+            width: 0%; transition: width .05s linear;
+        }
+
+        /* ── SECCIÓN base ── */
+        section { padding:120px 7%; }
+        .sec-label {
+            font-size:10px; letter-spacing:4px; text-transform:uppercase;
+            color:var(--gold); margin-bottom:16px;
+            display:flex; align-items:center; gap:14px;
+        }
+        .sec-label::before { content:''; width:28px; height:1px; background:var(--gold); }
+        .sec-title {
+            font-family:'Barlow Condensed',sans-serif;
+            font-size:clamp(36px,5vw,64px); font-weight:800;
+            line-height:1.0; letter-spacing:2px; text-transform:uppercase;
+        }
+
+        /* ── SERVICIOS ── */
+        #servicios { background:var(--dark); }
+        .servicios-top {
+            display:grid; grid-template-columns:1fr 1fr;
+            gap:80px; align-items:end; margin-bottom:60px;
+        }
+        .servicios-desc { font-size:13px; line-height:2.0; color:var(--gray5); padding-top:12px; }
+        .servicios-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+        .scard {
+            background:var(--dark2); padding:52px 46px 48px;
+            position:relative; overflow:hidden;
+            border-bottom:2px solid transparent;
+            transition:border-color .4s, background .4s;
+        }
+        .scard::before {
+            content:''; position:absolute; inset:0;
+            background:var(--gray1);
+            transform:translateY(101%);
+            transition:transform .45s cubic-bezier(.16,1,.3,1);
+        }
+        .scard:hover { border-bottom-color:var(--gold); }
+        .scard:hover::before { transform:translateY(0); }
+        .scard-num {
+            font-size:10px; font-weight:700; color:var(--gold);
+            letter-spacing:3px; margin-bottom:32px; position:relative; z-index:1;
+        }
+        .scard-icon { margin-bottom:22px; position:relative; z-index:1; }
+        .scard-icon svg { width:40px; height:40px; stroke:rgba(201,168,76,.35); transition:stroke .3s; fill:none; stroke-width:.85; }
+        .scard:hover .scard-icon svg { stroke:var(--gold); }
+        .scard-title {
+            font-family:'Barlow Condensed',sans-serif;
+            font-size:28px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;
+            margin-bottom:16px; position:relative; z-index:1;
+        }
+        .scard-desc { font-size:13px; line-height:1.9; color:var(--gray5); position:relative; z-index:1; }
+
+        /* ── VEHÍCULOS ── */
+        #vehiculos { background:var(--black); }
+        .model-price-badge {
+            position:absolute; top:12px; right:12px;
+            background:rgba(6,6,6,.85); border:1px solid var(--gold-border);
+            color:var(--gold); font-size:11px; font-weight:700;
+            padding:5px 12px; letter-spacing:1px;
+            backdrop-filter:blur(8px); z-index:2;
+        }
+        .model-meta {
+            font-size:9px; letter-spacing:2px; color:var(--gray5);
+            margin-bottom:10px; text-transform:uppercase;
+        }
+        .model-meta span + span::before { content:' · '; }
+        .vehiculos-hdr {
+            display:flex; justify-content:space-between; align-items:flex-end;
+            margin-bottom:48px;
+        }
+        .model-grid { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+        .model-card { background:var(--gray1); overflow:hidden; }
+
+        .model-main {
+            position:relative; aspect-ratio:16/10; overflow:hidden; cursor:pointer;
+        }
+        .model-main img {
+            width:100%; height:100%; object-fit:cover; display:block;
+            transition:transform .6s cubic-bezier(.16,1,.3,1);
+        }
+        .model-card:hover .model-main img { transform:scale(1.04); }
+        .model-overlay {
+            position:absolute; inset:0;
+            background:linear-gradient(to top, rgba(0,0,0,.92) 0%, transparent 60%);
+            display:flex; flex-direction:column; justify-content:flex-end;
+            padding:22px 24px;
+            opacity:0; transition:opacity .4s;
+        }
+        .model-card:hover .model-overlay { opacity:1; }
+        .model-brand { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:2px; opacity:.85; }
+        .model-name {
+            font-family:'Barlow Condensed',sans-serif;
+            font-size:30px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;
+            color:var(--white); margin-bottom:14px;
+        }
+        /* Dos botones de contacto en la tarjeta */
+        .model-wa-row { display:flex; gap:6px; flex-wrap:wrap; }
+        .model-wa {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:8px 14px;
+            background:rgba(37,211,102,.15);
+            border:1px solid rgba(37,211,102,.45);
+            color:#4ade80;
+            font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+            text-decoration:none;
+            transition:background .25s, color .25s;
+        }
+        .model-wa:hover { background:#25D366; color:white; border-color:#25D366; }
+        .model-wa svg { flex-shrink:0; }
+
+        .model-thumbs {
+            display:grid; gap:2px;
+            background:var(--black);
+        }
+        .model-thumbs.t3 { grid-template-columns:repeat(3,1fr); }
+        .model-thumbs.t2 { grid-template-columns:repeat(2,1fr); }
+        .model-thumbs.t1 { grid-template-columns:1fr; }
+        .thumb {
+            aspect-ratio:16/10; overflow:hidden; cursor:pointer; position:relative;
+        }
+        .thumb img {
+            width:100%; height:100%; object-fit:cover; display:block;
+            filter:brightness(.55) grayscale(.2);
+            transition:filter .35s;
+        }
+        .thumb:hover img { filter:brightness(.85) grayscale(0); }
+        .thumb::after {
+            content:''; position:absolute; inset:0;
+            border:1px solid transparent;
+            transition:border-color .3s;
+        }
+        .thumb:hover::after { border-color:var(--gold-border); }
+
+        /* ── UBICACIONES ── */
+        #ubicaciones { background:var(--dark); }
+        .ubicaciones-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:52px; }
+        .ucard {
+            background:var(--dark2); padding:50px 40px 46px;
+            border-top:2px solid transparent;
+            transition:border-top-color .4s, background .4s;
+        }
+        .ucard:hover { border-top-color:var(--gold); background:var(--gray1); }
+        .ucard-num { font-size:10px; letter-spacing:3px; color:var(--gold); margin-bottom:28px; }
+        .ucard-icon { margin-bottom:24px; }
+        .ucard-icon svg { width:30px; height:30px; stroke:var(--gold); opacity:.6; fill:none; stroke-width:1.2; }
+        .ucard-name {
+            font-family:'Barlow Condensed',sans-serif;
+            font-size:28px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;
+            margin-bottom:12px;
+        }
+        .ucard-addr { font-size:14px; color:var(--gray5); line-height:1.8; }
+        .ucard-city { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-top:18px; opacity:.7; }
+
+        /* ── CONTACTO ── */
+        #contacto { background:var(--black); text-align:center; }
+        .contact-title {
+            font-family:'Barlow Condensed',sans-serif;
+            font-size:clamp(44px,7.5vw,96px); font-weight:900;
+            letter-spacing:2px; text-transform:uppercase; line-height:.95;
+            max-width:860px; margin:0 auto 28px;
+        }
+        .contact-title .out {
+            color:transparent; -webkit-text-stroke:1.5px var(--gold); opacity:.45;
+        }
+        .contact-sub {
+            font-size:13px; color:var(--gray4); letter-spacing:.5px; line-height:2.0;
+            max-width:480px; margin:0 auto 56px;
+        }
+        .contact-info {
+            display:flex; justify-content:center; gap:72px;
+            margin-bottom:56px; flex-wrap:wrap;
+        }
+        .ci { text-align:center; }
+        .ci-icon { margin:0 auto 16px; }
+        .ci-icon svg { width:22px; height:22px; stroke:var(--gold); fill:none; stroke-width:1.4; }
+        .ci-label { font-size:9px; letter-spacing:3.5px; text-transform:uppercase; color:var(--gray4); margin-bottom:8px; }
+        .ci-val { font-size:14px; color:var(--gray6); line-height:1.7; }
+        .ci-val small { display:block; font-size:11px; color:var(--gray4); }
+        .contact-divider {
+            border:none; border-top:1px solid rgba(255,255,255,.04);
+            max-width:640px; margin:0 auto 52px;
+        }
+        .contact-cta { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+        .soc-btn {
+            display:inline-flex; align-items:center; gap:10px;
+            padding:15px 36px;
+            font-size:10px; font-weight:600; letter-spacing:2.5px; text-transform:uppercase;
+            text-decoration:none; transition:all .3s;
+        }
+        .soc-btn.wa   { background:#25D366; color:var(--white); }
+        .soc-btn.wa:hover { background:#1ebe5c; }
+        .soc-btn.ig   { border:1px solid var(--gold-border); color:var(--gold); }
+        .soc-btn.ig:hover { background:var(--gold-dim); border-color:var(--gold); }
+
+        /* ── FOOTER ── */
+        footer {
+            background:var(--dark2); padding:32px 7%;
+            display:flex; justify-content:space-between; align-items:center;
+            border-top:1px solid var(--gold-border);
+        }
+        .f-logo img { height:32px; width:auto; display:block; }
+        .f-copy { font-size:11px; color:var(--gray4); letter-spacing:1px; }
+        .f-ig {
+            font-size:10px; letter-spacing:2px; color:var(--gold); text-decoration:none;
+            opacity:.65; transition:opacity .3s;
+        }
+        .f-ig:hover { opacity:1; }
+
+        /* ── Botón WhatsApp flotante con popup ── */
+        .wa-wrap {
+            position: fixed; bottom: 28px; right: 28px; z-index: 990;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+        }
+        .wa-popup {
+            background: #111111;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 16px; padding: 8px;
+            box-shadow: 0 16px 48px rgba(0,0,0,.7);
+            display: flex; flex-direction: column; gap: 2px;
+            transform: scale(.88) translateY(12px);
+            transform-origin: bottom right;
+            opacity: 0; pointer-events: none;
+            transition: all .28s cubic-bezier(.16,1,.3,1);
+        }
+        .wa-popup.open {
+            opacity: 1; pointer-events: all;
+            transform: scale(1) translateY(0);
+        }
+        .wa-popup-title {
+            font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
+            color: var(--gray4); padding: 6px 14px 8px;
+        }
+        .wa-contact {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 14px; border-radius: 10px;
+            text-decoration: none; color: var(--white);
+            transition: background .2s; white-space: nowrap;
+        }
+        .wa-contact:hover { background: rgba(255,255,255,.06); }
+        .wa-avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: #25D366; color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; font-weight: 700; flex-shrink: 0;
+            font-family: 'Barlow Condensed', sans-serif;
+        }
+        .wa-cname { display: block; font-size: 13px; font-weight: 600; }
+        .wa-cphone { display: block; font-size: 10px; color: var(--gray5); margin-top: 2px; }
+        .wa-float-btn {
+            width: 58px; height: 58px; border-radius: 50%;
+            background: #25D366;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 20px rgba(37,211,102,.45);
+            cursor: pointer; border: none; position: relative;
+            transition: transform .3s, box-shadow .3s;
+        }
+        .wa-float-btn:hover { transform: scale(1.12); box-shadow: 0 6px 30px rgba(37,211,102,.6); }
+        .wa-float-btn svg { width: 30px; height: 30px; fill: white; transition: transform .3s; }
+        .wa-float-btn.open svg { transform: rotate(90deg); }
+        .wa-float-btn::before {
+            content:''; position:absolute; inset:-6px; border-radius:50%;
+            background:rgba(37,211,102,.22);
+            animation:wa-pulse 2.2s ease-in-out infinite;
+        }
+
+        /* ── Scroll reveal ── */
+        .r  { opacity:0; transform:translateY(44px); transition:all .85s cubic-bezier(.16,1,.3,1); }
+        .rl { opacity:0; transform:translateX(-44px); transition:all .85s cubic-bezier(.16,1,.3,1); }
+        .rr { opacity:0; transform:translateX(44px);  transition:all .85s cubic-bezier(.16,1,.3,1); }
+        .r.on,.rl.on,.rr.on { opacity:1; transform:translate(0); }
+        .d1 { transition-delay:.1s; }
+        .d2 { transition-delay:.2s; }
+        .d3 { transition-delay:.3s; }
+        .d4 { transition-delay:.4s; }
+
+        /* ── Keyframes ── */
+        @keyframes fu { to { opacity:1; transform:translateY(0); } }
+        @keyframes fi { to { opacity:1; } }
+        @keyframes sb {
+            0%,100% { transform:scaleY(1); transform-origin:top; opacity:1; }
+            50%      { transform:scaleY(.4); transform-origin:top; opacity:.3; }
+        }
+        @keyframes mq { 0%{ transform:translateX(0); } 100%{ transform:translateX(-50%); } }
+        @keyframes wa-pulse {
+            0%,100% { transform:scale(1); opacity:.8; }
+            50%     { transform:scale(1.25); opacity:0; }
+        }
+
+        /* ── Responsive ── */
+        @media(max-width:900px){
+            nav { padding:18px 6%; }
+            nav.scrolled { padding:12px 6%; }
+            .nav-links { display:none; }
+            section { padding:80px 6%; }
+            .servicios-top { grid-template-columns:1fr; gap:24px; margin-bottom:40px; }
+            .servicios-grid { grid-template-columns:1fr; }
+            .model-grid { grid-template-columns:1fr; }
+            .ubicaciones-grid { grid-template-columns:1fr; }
+            .contact-info { gap:36px; }
+            footer { flex-direction:column; gap:12px; text-align:center; }
+            .wa-wrap { bottom:20px; right:20px; }
+            .wa-float-btn { width:52px; height:52px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+    <a href="#hero" class="nav-logo">
+        <img src="assets/Automoviles%20Jm/Logo%20JM.png" alt="AutomovilesJM">
+    </a>
+    <ul class="nav-links">
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#vehiculos">Vehículos</a></li>
+        <li><a href="#ubicaciones">Ubicaciones</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+    <div class="hero-line"></div>
+    <div class="hero-line"></div>
+    <div class="hero-glow"></div>
+
+    <p class="hero-badge">Bahía Blanca · Argentina</p>
+
+    <h1 class="hero-title">
+        <span class="label">Automóviles</span>
+        <span class="brand">JM</span>
+    </h1>
+
+    <p class="hero-sub">
+        Usados<span class="sep">·</span>0KM<span class="sep">·</span>Compra-Venta<span class="sep">·</span>Financiación<span class="sep">·</span>Gestoría
+    </p>
+
+    <div class="hero-cta">
+        <a href="#vehiculos" class="btn-gold"><span>Ver Vehículos</span></a>
+        <a href="https://wa.me/5492916450452?text=Hola!%20Vi%20la%20web%20de%20AutomovilesJM%20y%20quiero%20consultar." target="_blank" class="btn-outline">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+            Nacho
+        </a>
+        <a href="https://wa.me/5492914353223?text=Hola!%20Vi%20la%20web%20de%20AutomovilesJM%20y%20quiero%20consultar." target="_blank" class="btn-outline">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+            Mateo
+        </a>
+    </div>
+
+    <div class="hero-scroll">
+        <span>Scroll</span>
+        <div class="scroll-bar"></div>
+    </div>
+    <p class="hero-loc">Bahía Blanca · Buenos Aires · Argentina</p>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+    <div class="marquee-track">
+        <div class="mq-item"><span class="mq-text">Usados</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">0KM</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">Compra-Venta</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">Financiación</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">Gestoría</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">Bahía Blanca</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">AutomovilesJM</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">Usados</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">0KM</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">Compra-Venta</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">Financiación</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">Gestoría</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">Bahía Blanca</span><span class="mq-dot"></span></div>
+        <div class="mq-item"><span class="mq-text">AutomovilesJM</span><span class="mq-dot"></span></div>
+    </div>
+</div>
+
+<!-- VIDEO SCROLL -->
+<div id="video-scroll">
+    <div class="vs-sticky">
+        <video id="vs-video" muted playsinline preload="auto"
+               src="assets/Automoviles%20Jm/video%20para%20web%20scrolling%20.mp4">
+        </video>
+        <div class="vs-overlay">
+            <p class="vs-label">AutomovilesJM</p>
+            <h2 class="vs-caption">Tu próximo auto<br>te <span class="gd">espera</span></h2>
+        </div>
+        <div class="vs-progress" id="vsProgress"></div>
+    </div>
+</div>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+    <div class="servicios-top">
+        <div class="rl">
+            <p class="sec-label">Lo que Hacemos</p>
+            <h2 class="sec-title">Nuestros<br>Servicios</h2>
+        </div>
+        <p class="servicios-desc rr">
+            En AutomovilesJM encontrás el auto que buscás con la confianza que necesitás.
+            Usados y 0KM, compra-venta, financiación personalizada y gestoría sin vueltas.
+        </p>
+    </div>
+
+    <div class="servicios-grid">
+        <div class="scard r d1">
+            <p class="scard-num">01</p>
+            <div class="scard-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 17H5a2 2 0 01-2-2V9l2-4h14l2 4v6a2 2 0 01-2 2z"/>
+                    <circle cx="7.5" cy="17" r="1.5"/>
+                    <circle cx="16.5" cy="17" r="1.5"/>
+                    <path d="M3 11h18"/>
+                </svg>
+            </div>
+            <h3 class="scard-title">Usados &amp; 0KM</h3>
+            <p class="scard-desc">Amplio stock de vehículos usados y 0KM. Cada auto pasa por revisión técnica para garantizar calidad y confianza en tu compra.</p>
+        </div>
+
+        <div class="scard r d2">
+            <p class="scard-num">02</p>
+            <div class="scard-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+                </svg>
+            </div>
+            <h3 class="scard-title">Compra-Venta</h3>
+            <p class="scard-desc">¿Querés vender tu auto? Te lo compramos o lo tomamos como parte de pago. Tasación justa, trámites ágiles y sin complicaciones.</p>
+        </div>
+
+        <div class="scard r d3">
+            <p class="scard-num">03</p>
+            <div class="scard-icon">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 6v6l4 2"/>
+                    <path d="M9 9c.5-1.5 2-2 3-2 1.7 0 3 1.3 3 3 0 2-3 3-3 5m0 2h.01"/>
+                </svg>
+            </div>
+            <h3 class="scard-title">Financiación</h3>
+            <p class="scard-desc">Planes de financiación accesibles y adaptados a tu bolsillo. Llevate tu auto hoy y pagalo cómodamente.</p>
+        </div>
+
+        <div class="scard r d4">
+            <p class="scard-num">04</p>
+            <div class="scard-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+            <h3 class="scard-title">Gestoría</h3>
+            <p class="scard-desc">Transferencias, patentes, altas y bajas. Nos ocupamos de todos los trámites para que solo te preocupes de manejar.</p>
+        </div>
+    </div>
+</section>
+
+<!-- VEHÍCULOS -->
+<section id="vehiculos">
+    <div class="vehiculos-hdr r">
+        <div>
+            <p class="sec-label">Nuestro Stock</p>
+            <h2 class="sec-title">Vehículos<br>Disponibles</h2>
+        </div>
+    </div>
+
+    <div class="model-grid" id="model-grid"></div>
+</section>
+
+<!-- UBICACIONES -->
+<section id="ubicaciones">
+    <div class="r">
+        <p class="sec-label">Dónde Estamos</p>
+        <h2 class="sec-title">Nuestras<br>Ubicaciones</h2>
+    </div>
+
+    <div class="ubicaciones-grid">
+        <div class="ucard r d1">
+            <p class="ucard-num">01</p>
+            <div class="ucard-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                    <circle cx="12" cy="9" r="2.5"/>
+                </svg>
+            </div>
+            <h3 class="ucard-name">Local 1</h3>
+            <p class="ucard-addr">Teniente Farías 1001</p>
+            <p class="ucard-city">Bahía Blanca</p>
+        </div>
+
+        <div class="ucard r d2">
+            <p class="ucard-num">02</p>
+            <div class="ucard-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                    <circle cx="12" cy="9" r="2.5"/>
+                </svg>
+            </div>
+            <h3 class="ucard-name">Local 2</h3>
+            <p class="ucard-addr">Undiano 558</p>
+            <p class="ucard-city">Bahía Blanca</p>
+        </div>
+
+        <div class="ucard r d3">
+            <p class="ucard-num">03</p>
+            <div class="ucard-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                    <circle cx="12" cy="9" r="2.5"/>
+                </svg>
+            </div>
+            <h3 class="ucard-name">Local 3</h3>
+            <p class="ucard-addr">Av. Colón 718</p>
+            <p class="ucard-city">Bahía Blanca</p>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+    <h2 class="contact-title r">
+        Tu próximo auto<br>te <span class="out">espera</span>
+    </h2>
+    <p class="contact-sub r d1">
+        Visitanos en cualquiera de nuestros tres locales o escribinos por WhatsApp para ver el stock disponible.
+    </p>
+
+    <div class="contact-info">
+        <div class="ci r d1">
+            <div class="ci-icon">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <p class="ci-label">Horario</p>
+            <p class="ci-val">Lun — Vie<small>9:00 a 17:00 hs</small></p>
+        </div>
+        <div class="ci r d2">
+            <div class="ci-icon">
+                <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.0 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            </div>
+            <p class="ci-label">Nacho</p>
+            <p class="ci-val">+54 9 291 645-0452<small>Vendedor</small></p>
+        </div>
+        <div class="ci r d3">
+            <div class="ci-icon">
+                <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.0 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            </div>
+            <p class="ci-label">Mateo</p>
+            <p class="ci-val">+54 9 291 435-3223<small>Vendedor</small></p>
+        </div>
+        <div class="ci r d4">
+            <div class="ci-icon">
+                <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <p class="ci-label">Instagram</p>
+            <p class="ci-val">@automovilesjm1001<small>Seguinos para ver el stock</small></p>
+        </div>
+    </div>
+
+    <hr class="contact-divider">
+
+    <div class="contact-cta r d2">
+        <a href="https://wa.me/5492916450452?text=Hola%20Nacho!%20Vi%20la%20web%20de%20AutomovilesJM%20y%20quiero%20consultar." target="_blank" class="soc-btn wa">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="white">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+                <path d="M11.914 0C5.335 0 0 5.335 0 11.914c0 2.13.562 4.13 1.54 5.867L.057 23.857l6.204-1.627a11.86 11.86 0 005.653 1.432c6.579 0 11.914-5.335 11.914-11.914S18.493 0 11.914 0z"/>
+            </svg>
+            Nacho · Escribir
+        </a>
+        <a href="https://wa.me/5492914353223?text=Hola%20Mateo!%20Vi%20la%20web%20de%20AutomovilesJM%20y%20quiero%20consultar." target="_blank" class="soc-btn wa">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="white">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+                <path d="M11.914 0C5.335 0 0 5.335 0 11.914c0 2.13.562 4.13 1.54 5.867L.057 23.857l6.204-1.627a11.86 11.86 0 005.653 1.432c6.579 0 11.914-5.335 11.914-11.914S18.493 0 11.914 0z"/>
+            </svg>
+            Mateo · Escribir
+        </a>
+        <a href="https://www.instagram.com/automovilesjm1001" target="_blank" class="soc-btn ig">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="2" width="20" height="20" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            Ver en Instagram
+        </a>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <a href="#hero" class="f-logo">
+        <img src="assets/Automoviles%20Jm/Logo%20JM.png" alt="AutomovilesJM">
+    </a>
+    <span class="f-copy">© 2025 AutomovilesJM. Todos los derechos reservados.</span>
+    <a href="https://www.instagram.com/automovilesjm1001" target="_blank" class="f-ig">@automovilesjm1001</a>
+</footer>
+
+<!-- Botón WhatsApp flotante con popup de contactos -->
+<div class="wa-wrap">
+    <div class="wa-popup" id="waPopup">
+        <p class="wa-popup-title">Contactar vendedor</p>
+        <a href="https://wa.me/5492916450452?text=Hola%20Nacho!%20Vi%20la%20web%20de%20AutomovilesJM%20y%20quiero%20consultar." target="_blank" class="wa-contact">
+            <div class="wa-avatar">N</div>
+            <div>
+                <span class="wa-cname">Nacho</span>
+                <span class="wa-cphone">+54 9 291 645-0452</span>
+            </div>
+        </a>
+        <a href="https://wa.me/5492914353223?text=Hola%20Mateo!%20Vi%20la%20web%20de%20AutomovilesJM%20y%20quiero%20consultar." target="_blank" class="wa-contact">
+            <div class="wa-avatar">M</div>
+            <div>
+                <span class="wa-cname">Mateo</span>
+                <span class="wa-cphone">+54 9 291 435-3223</span>
+            </div>
+        </a>
+    </div>
+    <button class="wa-float-btn" id="waBtn" aria-label="Contactar por WhatsApp">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+            <path d="M11.914 0C5.335 0 0 5.335 0 11.914c0 2.13.562 4.13 1.54 5.867L.057 23.857l6.204-1.627a11.86 11.86 0 005.653 1.432c6.579 0 11.914-5.335 11.914-11.914S18.493 0 11.914 0z"/>
+        </svg>
+    </button>
+</div>
+
+<script>
+/* Navbar shrink */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+/* Scroll reveal */
+const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.r, .rl, .rr').forEach(el => obs.observe(el));
+
+/* Hero parallax */
+const heroTitle = document.querySelector('.hero-title');
+const heroBadge = document.querySelector('.hero-badge');
+const heroSub   = document.querySelector('.hero-sub');
+window.addEventListener('scroll', () => {
+    const sy = window.scrollY;
+    const vh = window.innerHeight;
+    if (sy < vh) {
+        const p = sy / vh;
+        if (heroTitle) {
+            heroTitle.style.transform = `translateY(${p * 80}px)`;
+            heroTitle.style.opacity   = String(Math.max(0, 1 - p * 1.4));
+        }
+        if (heroBadge) heroBadge.style.transform = `translateY(${p * 50}px)`;
+        if (heroSub)   heroSub.style.transform   = `translateY(${p * 60}px)`;
+    }
+}, { passive: true });
+
+/* Render dinámico de vehículos desde data/cars.js */
+const WA_ICO = `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.914 0C5.335 0 0 5.335 0 11.914c0 2.13.562 4.13 1.54 5.867L.057 23.857l6.204-1.627a11.86 11.86 0 005.653 1.432c6.579 0 11.914-5.335 11.914-11.914S18.493 0 11.914 0z" fill-rule="evenodd"/></svg>`;
+
+function renderCars() {
+    const grid = document.getElementById('model-grid');
+    const data = window.CARS || [];
+    if (!grid || !data.length) return;
+    const delays = ['d1','d2','d3','d4'];
+    grid.innerHTML = data.map((car, i) => {
+        const d   = delays[i % 4];
+        const id  = `img-car-${i}`;
+        const tc  = car.thumbs.length;
+        const tcls = tc >= 3 ? 't3' : tc === 2 ? 't2' : 't1';
+        const label = `${car.brand} ${car.model}`;
+        const nmsg = encodeURIComponent(`Hola Nacho! Vi la web y quiero consultar por ${label}.`);
+        const mmsg = encodeURIComponent(`Hola Mateo! Vi la web y quiero consultar por ${label}.`);
+        const price = car.price ? `<div class="model-price-badge">${car.price}</div>` : '';
+        const meta  = [car.year, car.km].filter(Boolean).map(v => `<span>${v}</span>`).join('');
+        const thumbs = car.thumbs.map(t => `<div class="thumb"><img src="${t}" alt="${label}"></div>`).join('');
+        return `
+        <div class="model-card r ${d}">
+            <div class="model-main">
+                <img id="${id}" src="${car.main}" alt="${label}">
+                ${price}
+                <div class="model-overlay">
+                    <p class="model-brand">${car.brand}</p>
+                    <h3 class="model-name">${car.model}</h3>
+                    ${meta ? `<p class="model-meta">${meta}</p>` : ''}
+                    <div class="model-wa-row">
+                        <a href="https://wa.me/5492916450452?text=${nmsg}" target="_blank" class="model-wa">${WA_ICO} Nacho</a>
+                        <a href="https://wa.me/5492914353223?text=${mmsg}" target="_blank" class="model-wa">${WA_ICO} Mateo</a>
+                    </div>
+                </div>
+            </div>
+            <div class="model-thumbs ${tcls}" data-main="${id}">${thumbs}</div>
+        </div>`;
+    }).join('');
+
+    /* Miniaturas clicables */
+    document.querySelectorAll('.model-thumbs').forEach(strip => {
+        const mainImg = document.getElementById(strip.dataset.main);
+        strip.querySelectorAll('.thumb').forEach(thumb => {
+            thumb.addEventListener('click', () => {
+                const ti = thumb.querySelector('img');
+                const ts = mainImg.src, ta = mainImg.alt;
+                mainImg.src = ti.src; mainImg.alt = ti.alt;
+                ti.src = ts; ti.alt = ta;
+            });
+        });
+    });
+
+    /* Scroll reveal en nuevas tarjetas */
+    grid.querySelectorAll('.r,.rl,.rr').forEach(el => obs.observe(el));
+}
+
+renderCars();
+
+/* WhatsApp popup flotante */
+const waBtn   = document.getElementById('waBtn');
+const waPopup = document.getElementById('waPopup');
+waBtn.addEventListener('click', () => {
+    const open = waPopup.classList.toggle('open');
+    waBtn.classList.toggle('open', open);
+});
+document.addEventListener('click', e => {
+    if (!e.target.closest('.wa-wrap')) {
+        waPopup.classList.remove('open');
+        waBtn.classList.remove('open');
+    }
+});
+
+/* Video scroll scrubbing */
+const vsSection  = document.getElementById('video-scroll');
+const vsVideo    = document.getElementById('vs-video');
+const vsProgress = document.getElementById('vsProgress');
+let vsReady = false;
+
+vsVideo.addEventListener('loadedmetadata', () => { vsReady = true; });
+
+let vsRaf = null;
+function updateVideo() {
+    if (!vsReady || !vsVideo.duration) return;
+    const rect     = vsSection.getBoundingClientRect();
+    const scrolled = -rect.top;
+    const maxScroll = vsSection.offsetHeight - window.innerHeight;
+    const progress  = Math.max(0, Math.min(1, scrolled / maxScroll));
+    vsVideo.currentTime = progress * vsVideo.duration;
+    vsProgress.style.width = (progress * 100) + '%';
+}
+
+window.addEventListener('scroll', () => {
+    if (vsRaf) cancelAnimationFrame(vsRaf);
+    vsRaf = requestAnimationFrame(updateVideo);
+}, { passive: true });
+</script>
+</body>
+</html>

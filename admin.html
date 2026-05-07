@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin · AutomovilesJM</title>
+    <script src="data/cars.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --black: #060606; --dark: #0e0e0e; --dark2: #141414;
+            --gray1: #1a1a1a; --gray2: #222; --gray3: #333;
+            --gray4: #555; --gray5: #888; --gray6: #bbb; --white: #fff;
+            --gold: #C9A84C; --gold2: #B08A38; --gold-light: #E8C96E;
+            --gold-dim: rgba(201,168,76,.1); --gold-border: rgba(201,168,76,.22);
+        }
+        body { font-family:'Montserrat',sans-serif; background:var(--black); color:var(--white); min-height:100vh; }
+        .hidden { display:none !important; }
+
+        /* LOGIN */
+        .login-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--black); }
+        .login-box { background:var(--dark2); border:1px solid var(--gold-border); padding:52px 48px; width:100%; max-width:400px; text-align:center; }
+        .login-logo { height:52px; width:auto; margin-bottom:32px; }
+        .login-title { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:800; letter-spacing:3px; text-transform:uppercase; color:var(--white); margin-bottom:8px; }
+        .login-sub { font-size:11px; color:var(--gray4); letter-spacing:1px; margin-bottom:36px; }
+        .login-input { width:100%; padding:14px 18px; background:var(--gray1); border:1px solid var(--gray3); color:var(--white); font-family:'Montserrat',sans-serif; font-size:14px; outline:none; transition:border-color .3s; margin-bottom:14px; }
+        .login-input:focus { border-color:var(--gold); }
+        .login-btn { width:100%; padding:14px; background:var(--gold); color:var(--black); font-family:'Montserrat',sans-serif; font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; border:none; cursor:pointer; transition:background .3s; }
+        .login-btn:hover { background:var(--gold-light); }
+        .login-error { font-size:12px; color:#e05c5c; margin-top:14px; height:18px; }
+
+        /* HEADER */
+        .adm-header { position:sticky; top:0; z-index:100; background:rgba(6,6,6,.97); border-bottom:1px solid var(--gold-border); backdrop-filter:blur(12px); padding:16px 5%; display:flex; align-items:center; gap:20px; }
+        .adm-logo img { height:36px; width:auto; display:block; }
+        .adm-header-title { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--gold); flex:1; }
+        .adm-header-actions { display:flex; gap:10px; }
+        .btn-export { display:flex; align-items:center; gap:8px; padding:10px 22px; background:var(--gold); color:var(--black); font-family:'Montserrat',sans-serif; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; border:none; cursor:pointer; transition:background .3s; }
+        .btn-export:hover { background:var(--gold-light); }
+        .btn-logout { padding:10px 18px; border:1px solid var(--gray3); color:var(--gray5); font-family:'Montserrat',sans-serif; font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; background:transparent; cursor:pointer; transition:all .3s; }
+        .btn-logout:hover { border-color:var(--gold); color:var(--gold); }
+        .btn-view-site { padding:10px 18px; border:1px solid var(--gold-border); color:var(--gold); font-family:'Montserrat',sans-serif; font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; background:transparent; cursor:pointer; text-decoration:none; transition:all .3s; display:flex; align-items:center; }
+        .btn-view-site:hover { background:var(--gold-dim); }
+
+        /* MAIN */
+        .adm-main { padding:40px 5%; max-width:1300px; margin:0 auto; }
+        .adm-toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; }
+        .adm-section-title { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:800; letter-spacing:2px; text-transform:uppercase; }
+        .adm-section-title span { font-size:16px; color:var(--gold); margin-left:10px; }
+        .btn-add { padding:12px 28px; background:var(--gold); color:var(--black); font-family:'Montserrat',sans-serif; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; border:none; cursor:pointer; transition:background .3s; }
+        .btn-add:hover { background:var(--gold-light); }
+
+        /* CARS GRID */
+        .cars-admin-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:3px; margin-bottom:60px; }
+        .adm-car-card { background:var(--dark2); overflow:hidden; position:relative; }
+        .adm-car-card-img { aspect-ratio:16/9; overflow:hidden; background:var(--gray1); }
+        .adm-car-card-img img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s; }
+        .adm-car-card:hover .adm-car-card-img img { transform:scale(1.04); }
+        .adm-car-card-info { padding:18px 18px 14px; }
+        .adm-car-brand { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:2px; opacity:.8; }
+        .adm-car-model { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:8px; }
+        .adm-car-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+        .adm-meta-tag { font-size:10px; color:var(--gray5); letter-spacing:.5px; background:var(--gray1); padding:3px 10px; }
+        .adm-car-actions { display:flex; gap:6px; }
+        .btn-edit, .btn-delete { flex:1; padding:9px; font-family:'Montserrat',sans-serif; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; border:none; cursor:pointer; transition:all .25s; display:flex; align-items:center; justify-content:center; gap:6px; }
+        .btn-edit { background:var(--gray1); color:var(--gray5); }
+        .btn-edit:hover { background:var(--gold); color:var(--black); }
+        .btn-delete { background:var(--gray1); color:var(--gray4); }
+        .btn-delete:hover { background:#c0392b; color:var(--white); }
+        .adm-car-order { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.7); color:var(--gold); font-size:10px; font-weight:700; letter-spacing:1px; padding:3px 9px; border:1px solid var(--gold-border); }
+        .adm-empty { grid-column:1/-1; text-align:center; padding:80px 20px; color:var(--gray4); }
+        .adm-empty p { font-size:14px; margin-bottom:20px; }
+
+        /* EXPORT BOX */
+        .export-box { background:var(--dark2); border:1px solid var(--gold-border); padding:36px 40px; margin-top:20px; }
+        .export-box h3 { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:20px; }
+        .export-steps { list-style:none; counter-reset:steps; }
+        .export-steps li { counter-increment:steps; display:flex; align-items:flex-start; gap:16px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.04); font-size:13px; color:var(--gray6); line-height:1.7; }
+        .export-steps li:last-child { border-bottom:none; }
+        .export-steps li::before { content:counter(steps); min-width:28px; height:28px; border-radius:50%; background:var(--gold-dim); border:1px solid var(--gold-border); color:var(--gold); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+        .export-steps code { background:var(--gray1); padding:1px 8px; font-size:12px; color:var(--gold-light); }
+
+        /* MODAL */
+        .modal-overlay { position:fixed; inset:0; z-index:500; background:rgba(0,0,0,.82); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:20px; }
+        .modal-box { background:var(--dark2); border:1px solid var(--gold-border); width:100%; max-width:640px; max-height:90vh; overflow-y:auto; position:relative; }
+        .modal-header { padding:28px 32px 20px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,.06); position:sticky; top:0; background:var(--dark2); z-index:1; }
+        .modal-header h2 { font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:800; letter-spacing:2px; text-transform:uppercase; }
+        .modal-close { background:none; border:none; color:var(--gray4); font-size:18px; cursor:pointer; padding:4px 8px; transition:color .2s; }
+        .modal-close:hover { color:var(--white); }
+
+        /* FORM */
+        .car-form { padding:28px 32px 32px; }
+        .form-section-title { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:16px; display:flex; align-items:center; gap:12px; }
+        .form-section-title::after { content:''; flex:1; height:1px; background:var(--gold-border); }
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+        .form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:14px; }
+        .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+        .form-group label { font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--gray5); }
+        .form-group input[type=text] { padding:12px 14px; background:var(--gray1); border:1px solid var(--gray3); color:var(--white); font-family:'Montserrat',sans-serif; font-size:13px; outline:none; transition:border-color .3s; width:100%; }
+        .form-group input[type=text]:focus { border-color:var(--gold); }
+
+        /* PHOTO UPLOAD */
+        .main-upload-zone {
+            position:relative; display:flex; align-items:center; justify-content:center;
+            background:var(--gray1); border:2px dashed var(--gray3);
+            aspect-ratio:16/9; overflow:hidden; cursor:pointer;
+            transition:border-color .3s; margin-bottom:6px;
+        }
+        .main-upload-zone:hover { border-color:var(--gold); }
+        .main-upload-zone.has-img { border-style:solid; border-color:var(--gray3); }
+        .main-upload-preview { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+        .main-upload-zone.has-img .main-upload-preview { display:block; }
+        .upload-placeholder { display:flex; flex-direction:column; align-items:center; gap:12px; color:var(--gray4); pointer-events:none; text-align:center; padding:20px; }
+        .main-upload-zone.has-img .upload-placeholder { display:none; }
+        .upload-placeholder svg { opacity:.35; }
+        .upload-placeholder span { font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+        .upload-change-btn { position:absolute; bottom:10px; right:10px; background:rgba(0,0,0,.8); border:1px solid rgba(255,255,255,.2); color:var(--white); padding:7px 14px; font-family:'Montserrat',sans-serif; font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; display:none; cursor:pointer; }
+        .main-upload-zone.has-img .upload-change-btn { display:block; }
+
+        .photo-row-upload { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+        .thumb-mini { width:64px; height:48px; flex-shrink:0; object-fit:cover; background:var(--gray1); border:1px solid var(--gray3); display:block; }
+        .btn-upload-file { flex:1; padding:11px 16px; border:1px dashed var(--gray3); color:var(--gray5); background:none; font-family:'Montserrat',sans-serif; font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; transition:all .3s; text-align:left; display:flex; align-items:center; gap:8px; }
+        .btn-upload-file:hover { border-color:var(--gold); color:var(--gold); }
+        .btn-remove-photo { background:none; border:1px solid var(--gray3); color:var(--gray4); padding:8px 10px; cursor:pointer; font-size:12px; transition:all .2s; flex-shrink:0; }
+        .btn-remove-photo:hover { border-color:#c0392b; color:#e05c5c; }
+        .btn-add-photo { padding:10px 18px; margin-top:4px; border:1px dashed var(--gray3); color:var(--gray4); background:none; font-family:'Montserrat',sans-serif; font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; transition:all .3s; width:100%; }
+        .btn-add-photo:hover { border-color:var(--gold); color:var(--gold); }
+
+        /* MODAL FOOTER */
+        .modal-footer { display:flex; gap:10px; justify-content:flex-end; padding-top:24px; border-top:1px solid rgba(255,255,255,.06); margin-top:24px; }
+        .btn-cancel { padding:12px 24px; border:1px solid var(--gray3); color:var(--gray5); background:none; font-family:'Montserrat',sans-serif; font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all .3s; }
+        .btn-cancel:hover { border-color:var(--gold); color:var(--gold); }
+        .btn-save { padding:12px 32px; background:var(--gold); color:var(--black); font-family:'Montserrat',sans-serif; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; border:none; cursor:pointer; transition:background .3s; }
+        .btn-save:hover { background:var(--gold-light); }
+
+        /* TOAST */
+        .toast { position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--gray1); border:1px solid var(--gold-border); color:var(--white); padding:14px 28px; font-size:12px; font-weight:600; letter-spacing:1px; opacity:0; transition:all .35s; pointer-events:none; z-index:999; white-space:nowrap; max-width:90vw; text-align:center; }
+        .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+        @media(max-width:640px){
+            .adm-header { padding:14px 4%; }
+            .adm-main { padding:28px 4%; }
+            .form-row, .form-row-3 { grid-template-columns:1fr; }
+            .modal-box { max-height:95vh; }
+            .car-form { padding:20px; }
+            .adm-header-title { display:none; }
+            .login-box { padding:40px 28px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="login-screen">
+    <div class="login-box">
+        <img src="assets/Automoviles%20Jm/Logo%20JM.png" alt="AutomovilesJM" class="login-logo">
+        <h1 class="login-title">Panel de Administración</h1>
+        <p class="login-sub">AutomovilesJM · Bahía Blanca</p>
+        <input type="password" id="pass-input" placeholder="Contraseña" class="login-input">
+        <button class="login-btn" onclick="login()">Ingresar</button>
+        <p class="login-error" id="login-error"></p>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+    <header class="adm-header">
+        <a href="index.html" class="adm-logo">
+            <img src="assets/Automoviles%20Jm/Logo%20JM.png" alt="AutomovilesJM">
+        </a>
+        <span class="adm-header-title">Panel de Administración</span>
+        <div class="adm-header-actions">
+            <a href="index.html" class="btn-view-site">Ver Sitio</a>
+            <button class="btn-export" onclick="exportCars()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                </svg>
+                Exportar cars.js
+            </button>
+            <button class="btn-logout" onclick="logout()">Salir</button>
+        </div>
+    </header>
+
+    <main class="adm-main">
+        <div class="adm-toolbar">
+            <h2 class="adm-section-title">Vehículos <span id="car-count">0</span></h2>
+            <button class="btn-add" onclick="openModal()">+ Agregar Auto</button>
+        </div>
+
+        <div id="cars-admin-grid" class="cars-admin-grid"></div>
+
+        <div class="export-box">
+            <h3>Cómo actualizar el sitio web</h3>
+            <ol class="export-steps">
+                <li>Hacé clic en <strong>Exportar cars.js</strong> (arriba a la derecha) — las fotos quedan incluidas dentro del archivo</li>
+                <li>Reemplazá el archivo <code>data/cars.js</code> en la carpeta del proyecto</li>
+                <li>Volvé a subir la carpeta completa a Netlify (arrastrar y soltar)</li>
+                <li>¡Listo! El sitio se actualiza en segundos</li>
+            </ol>
+        </div>
+    </main>
+</div>
+
+<!-- MODAL ADD/EDIT -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="overlayClick(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h2 id="modal-title">Agregar Auto</h2>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <form id="car-form" class="car-form" onsubmit="saveCar(event)">
+            <p class="form-section-title">Información del vehículo</p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Marca *</label>
+                    <input type="text" id="f-brand" placeholder="ej: Peugeot" required>
+                </div>
+                <div class="form-group">
+                    <label>Modelo *</label>
+                    <input type="text" id="f-model" placeholder="ej: 208" required>
+                </div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label>Año</label>
+                    <input type="text" id="f-year" placeholder="ej: 2022">
+                </div>
+                <div class="form-group">
+                    <label>Precio</label>
+                    <input type="text" id="f-price" placeholder="ej: $12.500.000">
+                </div>
+                <div class="form-group">
+                    <label>Kilometraje</label>
+                    <input type="text" id="f-km" placeholder="ej: 45.000 km">
+                </div>
+            </div>
+
+            <p class="form-section-title">Fotos</p>
+            <div class="form-group">
+                <label>Foto principal *</label>
+                <label for="f-main-file" class="main-upload-zone" id="main-zone">
+                    <img class="main-upload-preview" id="prev-main" src="" alt="">
+                    <div class="upload-placeholder">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <span>Tocar para elegir foto</span>
+                    </div>
+                    <span class="upload-change-btn">Cambiar foto</span>
+                </label>
+                <input type="file" id="f-main-file" accept="image/*" style="display:none" onchange="handleMainPhoto(this)">
+                <input type="hidden" id="f-main-data">
+            </div>
+            <div class="form-group">
+                <label>Fotos adicionales <span style="color:var(--gray4);font-weight:400">(galería)</span></label>
+                <div id="thumbs-list"></div>
+                <button type="button" class="btn-add-photo" onclick="addThumbRow()">+ Agregar foto</button>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn-save">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PASS_HASH = "QXV0b0pNMjAyNQ==";
+let thumbCounter = 0;
+
+function login() {
+    const input = document.getElementById('pass-input').value;
+    if (btoa(input) === PASS_HASH) {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        loadCars();
+    } else {
+        const err = document.getElementById('login-error');
+        err.textContent = 'Contraseña incorrecta.';
+        document.getElementById('pass-input').value = '';
+        setTimeout(() => err.textContent = '', 3000);
+    }
+}
+
+function logout() {
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('pass-input').value = '';
+}
+
+document.getElementById('pass-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') login();
+});
+
+const LS_KEY = 'jm_admin_cars';
+let cars = [];
+let editIndex = -1;
+
+function loadCars() {
+    const stored = localStorage.getItem(LS_KEY);
+    if (stored) {
+        try { cars = JSON.parse(stored); }
+        catch { cars = [...(window.CARS || [])]; }
+    } else {
+        cars = [...(window.CARS || [])];
+    }
+    renderAdminGrid();
+}
+
+function saveToDB() {
+    try {
+        localStorage.setItem(LS_KEY, JSON.stringify(cars));
+    } catch(e) {
+        showToast('Almacenamiento lleno. Exportá cars.js para liberar espacio.');
+    }
+}
+
+function getImgSrc(path) {
+    if (!path) return '';
+    if (path.startsWith('data:')) return path;
+    if (path.startsWith('assets/')) return path;
+    return 'assets/Automoviles%20Jm/' + path.split('').map(c => c === ' ' ? '%20' : c).join('');
+}
+
+function renderAdminGrid() {
+    const grid = document.getElementById('cars-admin-grid');
+    document.getElementById('car-count').textContent = cars.length;
+    if (!cars.length) {
+        grid.innerHTML = `<div class="adm-empty">
+            <p>No hay autos cargados todavía.</p>
+            <button class="btn-add" onclick="openModal()">+ Agregar el primer auto</button>
+        </div>`;
+        return;
+    }
+    grid.innerHTML = cars.map((car, i) => {
+        const meta = [car.year, car.price, car.km].filter(Boolean)
+            .map(v => `<span class="adm-meta-tag">${v}</span>`).join('');
+        return `
+        <div class="adm-car-card">
+            <div class="adm-car-card-img">
+                <img src="${getImgSrc(car.main)}" alt="${car.brand} ${car.model}" onerror="this.style.opacity='.15'">
+            </div>
+            <span class="adm-car-order">${String(i+1).padStart(2,'0')}</span>
+            <div class="adm-car-card-info">
+                <p class="adm-car-brand">${car.brand}</p>
+                <h3 class="adm-car-model">${car.model}</h3>
+                ${meta ? `<div class="adm-car-meta">${meta}</div>` : '<div style="height:8px"></div>'}
+                <div class="adm-car-actions">
+                    <button class="btn-edit" onclick="openModal(${i})">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        Editar
+                    </button>
+                    <button class="btn-delete" onclick="deleteCar(${i})">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                            <path d="M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+                        </svg>
+                        Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function deleteCar(i) {
+    if (!confirm(`¿Eliminar ${cars[i].brand} ${cars[i].model}?`)) return;
+    cars.splice(i, 1);
+    saveToDB();
+    renderAdminGrid();
+    showToast('Auto eliminado');
+}
+
+function openModal(index) {
+    editIndex = index !== undefined ? index : -1;
+    thumbCounter = 0;
+    document.getElementById('modal-title').textContent = editIndex >= 0 ? 'Editar Auto' : 'Agregar Auto';
+    document.getElementById('thumbs-list').innerHTML = '';
+
+    const zone = document.getElementById('main-zone');
+    const prevMain = document.getElementById('prev-main');
+    const mainData = document.getElementById('f-main-data');
+
+    if (editIndex >= 0) {
+        const car = cars[editIndex];
+        document.getElementById('f-brand').value = car.brand || '';
+        document.getElementById('f-model').value = car.model || '';
+        document.getElementById('f-year').value  = car.year  || '';
+        document.getElementById('f-price').value = car.price || '';
+        document.getElementById('f-km').value    = car.km    || '';
+        const src = getImgSrc(car.main);
+        if (src) {
+            prevMain.src = src;
+            mainData.value = car.main;
+            zone.classList.add('has-img');
+        } else {
+            prevMain.src = '';
+            mainData.value = '';
+            zone.classList.remove('has-img');
+        }
+        (car.thumbs || []).forEach(t => addThumbRow(t));
+    } else {
+        ['f-brand','f-model','f-year','f-price','f-km'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+        prevMain.src = '';
+        mainData.value = '';
+        zone.classList.remove('has-img');
+    }
+    document.getElementById('modal-overlay').classList.remove('hidden');
+    setTimeout(() => document.getElementById('f-brand').focus(), 50);
+}
+
+function closeModal() {
+    document.getElementById('modal-overlay').classList.add('hidden');
+    editIndex = -1;
+}
+
+function overlayClick(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+async function compressImage(file) {
+    return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+                const MAX_W = 1000;
+                const ratio = Math.min(1, MAX_W / img.width);
+                const canvas = document.createElement('canvas');
+                canvas.width  = Math.round(img.width  * ratio);
+                canvas.height = Math.round(img.height * ratio);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function handleMainPhoto(input) {
+    if (!input.files[0]) return;
+    showToast('Procesando imagen...');
+    const b64 = await compressImage(input.files[0]);
+    const zone = document.getElementById('main-zone');
+    document.getElementById('prev-main').src = b64;
+    document.getElementById('f-main-data').value = b64;
+    zone.classList.add('has-img');
+    showToast('Foto cargada');
+}
+
+function addThumbRow(existingPath) {
+    const list = document.getElementById('thumbs-list');
+    const idx = thumbCounter++;
+    const src = existingPath ? getImgSrc(existingPath) : '';
+    const stored = existingPath || '';
+
+    const row = document.createElement('div');
+    row.className = 'photo-row-upload';
+    row.innerHTML = `
+        <img class="thumb-mini" src="${src}" alt=""
+             onerror="this.style.opacity='.15'" onload="this.style.opacity='1'"
+             style="opacity:${existingPath ? '1' : '.15'}">
+        <label for="thumbf-${idx}" class="btn-upload-file">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            ${existingPath ? 'Cambiar foto' : 'Subir foto'}
+        </label>
+        <input type="file" id="thumbf-${idx}" accept="image/*" style="display:none">
+        <input type="hidden" class="thumb-data-input" value="">
+        <button type="button" class="btn-remove-photo" onclick="this.closest('.photo-row-upload').remove()">✕</button>
+    `;
+
+    const fileInput = row.querySelector(`#thumbf-${idx}`);
+    const miniImg   = row.querySelector('.thumb-mini');
+    const hidden    = row.querySelector('.thumb-data-input');
+    const lbl       = row.querySelector('.btn-upload-file');
+
+    hidden.value = stored;
+
+    fileInput.addEventListener('change', async function() {
+        if (!this.files[0]) return;
+        showToast('Procesando imagen...');
+        const b64 = await compressImage(this.files[0]);
+        miniImg.src = b64;
+        miniImg.style.opacity = '1';
+        hidden.value = b64;
+        lbl.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Cambiar foto`;
+        showToast('Foto cargada');
+    });
+
+    list.appendChild(row);
+}
+
+function saveCar(e) {
+    e.preventDefault();
+    const brand    = document.getElementById('f-brand').value.trim();
+    const model    = document.getElementById('f-model').value.trim();
+    const year     = document.getElementById('f-year').value.trim();
+    const price    = document.getElementById('f-price').value.trim();
+    const km       = document.getElementById('f-km').value.trim();
+    const mainData = document.getElementById('f-main-data').value.trim();
+
+    if (!mainData) { showToast('Agregá la foto principal'); return; }
+
+    const thumbs = Array.from(document.querySelectorAll('.thumb-data-input'))
+        .map(i => i.value.trim()).filter(Boolean);
+
+    const car = { brand, model, year, price, km, main: mainData, thumbs };
+
+    if (editIndex >= 0) {
+        cars[editIndex] = car;
+        showToast('Auto actualizado');
+    } else {
+        cars.push(car);
+        showToast('Auto agregado');
+    }
+    saveToDB();
+    closeModal();
+    renderAdminGrid();
+}
+
+function exportCars() {
+    const content = `window.CARS = ${JSON.stringify(cars, null, 2)};\n`;
+    const blob = new Blob([content], { type: 'application/javascript' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = 'cars.js';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('cars.js descargado — reemplazá en data/ y subí a Netlify');
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
